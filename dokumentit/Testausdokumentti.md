@@ -88,6 +88,59 @@ Seuraavaksi testausta voisi täydentää tunnetuilla taktisilla asemilla, minima
 
 ## Empiirinen testaus ja kuvaajat
 
-Erillisiä suorituskykymittauksia tai niihin perustuvia kuvaajia ei ole vielä tehty. Mittauksiiin on tarkoitus käyttää samoja ennalta valittuja asemia ja hakusyvyyksiä ja verrata minimaxin ja alpha–beta-haun tulosarvoja, tutkittuja solmumääriä ja hakuaikoja.
+Hakuaikoja mitataan erillisellä [mittausskriptillä](../scripts/benchmark.js). Se käyttää samoja Node.js työkaluja kuin muut testit, eli ilman ulkoisia riippuvuuksia.
 
-...tähän mittausympäristö, käytetyt asemat, syvyydet, toistojen määrä ja tulokset.
+Aja projektin juuressa:
+
+```sh
+npm run benchmark
+```
+
+Skripti lataa board.js-, moves.js- ja ai.js-tiedostot node:vm-ympäristöön. Ajastus ympäröi vain chooseSearchedMove(position, depth) -kutsua: tiedostojen lataus, asemien valmistelu ja tulosten tarkistukset eivät kuulu hakuaikaan. Käyttöliittymä ja workerin käynnistys tai viestinvälitys jäävät mittauksen ulkopuolelle. Node-ympäristössä mitatut ajat eivät kerro selaimen vasteaikaa
+
+### Asemat ja mittausmenetelmä
+
+Kaikissa asemissa on mustan vuoro. Skripti tarkistaa siirto sarjan laillisuuden ennen ajan mittaamista
+
+| Asema | Syöte |
+|---|---|
+| Avaus | Tavallinen aloitusasema valkoisen e2–e4-siirron jälkeen. |
+| Keskipeli | Aloitusasemasta siirrot e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d3 f8c5 c2c3 d7d6 b1d2 c8g4 h2h3 g4h5 d1b3. |
+| Loppupeli | Valkoisella Kg2, Re1, sotilaat f2, g3 ja h4. Mustalla Kg7, Re8, sotilaat f7, g6 ja h7. |
+
+Oletuksena käytetään syvyyksiä 2 ja 3. Parametri depth tarkoittaa nykyisessä toteutuksessa mustan ehdokassiirron jälkeisiä puolisiirtoja, ts. nämä vastaavat yhteensä kolmen ja neljän puolisiirron hakua. Kutakin asemaa, syvyyttä ja versiota kohti tehdään yksi lämmittelyhaku ja viisi mitattua hakua. Taulukossa esitetään aikojen mediaani. Raakatulokset sisältävät myös yksittäiset ajat sekä pienimmän ja suurimman ajan.
+
+Toistojen ja versioiden välillä tarkistetaan valitun siirron olevan sama ja laillinen eikä alkuperäinen lauta muutu. Tämä vertailutapa sopii nykyisiin optimointeihin joiden tarkoitus on säilyttää myös siirtojen tutkimisjärjestys.
+
+Vertailuversio voidaan lukea suoraan git historiasta vaihtamatta työhaaraa. Versioiden suoritusjärjestys vuorottelee mitattujen toistojen välillä, esim. optimointeja edeltävän version ja työhakemiston vertailu:
+
+```sh
+npm run benchmark -- --compare 7178712 --output dokumentit/mittaukset/optimoinnit.json
+```
+
+Vertailu tarvitsee gitin ja kyseisen commitin paikalliseen historiaan. JSON-tiedostoon tallennetaan ajat, asemat, siirrot, vertailun commit hash, node-versio, käyttöjärjestelmä ja suoritin. Komento korvaa annetun tulostiedoston. Kun pelikoodi muuttuu yllä oleva komento mittaa uutta työhakemistoversiota; alkuperäisen tuloksen toistamiseksi pitää käyttää myös samaa versiota koodista.
+
+Syvyyksiä ja toistomäärää voi muuttaa esimerkiksi näin:
+
+```sh
+npm run benchmark -- --depths 1,2 --repeats 3
+```
+
+Vertailut kannattaa ajaa samalla koneella ja node-versiolla muun kuormituksen ollessa vähäistä. Viisi toistoa antaa alustavan kuvan suorituskyvystä, mutta yksittäinen mittaus ei takaa samanlaista nopeutusta muissa asemissa tai ympäristöissä.
+
+### Ensimmäiset mittaustulokset 2.12.2026
+
+Mittausympäristö: Apple M3 Max, darwin 27.2.0, node.js v22.13.0. Vertailussa olivat optimointeja edeltävä commit 7178712 ja optimointien jälkeinen commit c105a18. Mitatussa koodissa ei ollut commitista poikkeavia muutoksia. Koko vertailuajo vei tällä koneella pyöreästi neljä minuuttia.
+
+Alla ovat viiden mitatun haun mediaanit millisekunteina. Ajan vähennys lasketaan kaavalla 100 * (1 − jälkeen / ennen). [Raakamittaukset ja ympäristötiedot](mittaukset/optimoinnit.json) sisältävät myös tarkat commit-tunnisteet ja kaikki yksittäiset ajat
+
+| Asema | Syvyys | Valittu siirto molemmissa versioissa | Ennen, ms | Jälkeen, ms | Ajan vähennys |
+|---|---:|---|---:|---:|---:|
+| Avaus | 2 | g8f6 | 571,4 | 514,9 | 9,9 % |
+| Avaus | 3 | a7a6 | 5433,1 | 4893,5 | 9,9 % |
+| Keskipeli | 2 | b7b5 | 2763,5 | 2499,9 | 9,5 % |
+| Keskipeli | 3 | b7b5 | 8160,9 | 7326,7 | 10,2 % |
+| Loppupeli | 2 | e8e1 | 251,2 | 180,1 | 28,3 % |
+| Loppupeli | 3 | e8e1 | 1605,7 | 1151,1 | 28,3 % |
+
+Optimointien yhteisvaikutus lyhensi hakuaikaa kaikissa tämän ajon tapauksissa. Vaikutus vaihteli aseman mukaan; mittaus ei erittele yksittäisten optimointien osuutta. Syvyyden kasvattaminen kahdesta kolmeen kasvatti hakuaikaa selvästi, eli nämä muutokset eivät poista syvemmän haun kustannusta

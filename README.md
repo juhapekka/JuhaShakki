@@ -51,6 +51,14 @@ npm run test:coverage
 
 Raportti sisältää vain public hakemiston tiedostot. Tulokset löytyvät [testausdokumentista](dokumentit/Testausdokumentti.md)
 
+Haun suorituskykymittauksen saa komennolla:
+
+```sh
+npm run benchmark
+```
+
+Mittaus käyttää kolmea kiinteää asemaa ja syvyyksiä 2 ja 3. Vertailu git-historian versioon sekä tulosten tallennus on kuvattu [testausdokumentissa](dokumentit/Testausdokumentti.md#empiirinen-testaus-ja-kuvaajat)
+
 ## Dokumentit
 
 - [Määrittelydokumentti](dokumentit/Määrittelydokumentti.md)
