@@ -22,7 +22,7 @@ function evaluateSituationForBlack(tilanne) {
 
 		const tyyppi = nappula.toLowerCase();
 		// mustat nappulat kasvattaa pisteitä/valkoiset pienentää
-		const varikerroin = getPieceColor(nappula) == 'musta' ? 1 : -1
+		const varikerroin = nappula === tyyppi ? 1 : -1;
 
 		// 'JuhaShakki aivot'
 		// keskustan läheisyys parantaa pisteitä. sotilaat saa
