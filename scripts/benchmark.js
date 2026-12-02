@@ -69,6 +69,28 @@ function median(samples) {
 	return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
+// solmut lasketaan erillisellä haulla -> laskuri ei vaikuta mitattuihin aikoihin
+// jokainen minimaxab kutsu on yksi solmu, myös lehti. chooseSearchedMove ei kuulu määrään
+function countNodes(engine, position, depth, expectedMove) {
+	const minimax = engine.minimaxab;
+	let nodes = 0;
+
+	engine.minimaxab = (...args) => {
+		nodes += 1;
+		return minimax(...args);
+	};
+	
+	try {
+		const board = [...position];
+		const move = engine.chooseSearchedMove(board, depth);
+		assert.deepEqual(board, position, 'solmulaskenta muutti alkuperäistä lautaa!');
+		assert.equal(engine.moveToString(move), expectedMove, 'solmulaskenta muutti hakutulosta!');
+		return nodes;
+	} finally {
+		engine.minimaxab = minimax;
+	}
+}
+
 function main() {
 	const { values } = parseArgs({ options: {
 		compare: { type: 'string' },
@@ -109,12 +131,13 @@ function main() {
 		engineModified: Boolean(git('status', '--porcelain', '--', 'public/board.js', 'public/moves.js', 'public/ai.js')),
 		baselineRevision,
 		depths, repeats, warmups: 1,
+		nodeDefinition: 'minimaxab calls including leaves; counted separately from timing',
 		results: []
 	};
 
 	console.log(`Node ${report.node}, ${report.cpu}; ${repeats} toistoa, yksi lämmittelyhaku / asema, syvyys ja versio.`);
-	console.log('| Asema | Syvyys | Siirto | Ennen, ms | Nyt, ms | Ajan vähennys |');
-	console.log('|---|---:|---|---:|---:|---:|');
+	console.log('| Asema | Syvyys | Siirto | Ennen, ms | Nyt, ms | Ajan vähennys | Solmut ennen | Solmut nyt |');
+	console.log('|---|---:|---|---:|---:|---:|---:|---:|');
 	for (const position of positions) {
 		const legalMoves = versions.map(version => Array.from(version.engine.getLegalMoves(position.board, 'musta'),
 			move => version.engine.moveToString(move)));
@@ -165,13 +188,14 @@ function main() {
 
 			const timings = versions.map((version, index) => ({
 				version: version.name, samplesMs: samples[index],
-				medianMs: median(samples[index]), minMs: Math.min(...samples[index]), maxMs: Math.max(...samples[index])
+				medianMs: median(samples[index]), minMs: Math.min(...samples[index]), maxMs: Math.max(...samples[index]),
+				nodes: countNodes(version.engine, position.board, depth, expectedMove)
 			}));
 
 			const currentMs = timings.at(-1).medianMs;
 			const reduction = baselineRevision ? 100 * (1 - currentMs / timings[0].medianMs) : null;
 			report.results.push({ position: position.name, board: position.board, depth, move: expectedMove, timings, reductionPercent: reduction });
-			console.log(`| ${position.name} | ${depth} | ${expectedMove} | ${baselineRevision ? timings[0].medianMs.toFixed(1) : '-'} | ${currentMs.toFixed(1)} | ${reduction === null ? '-' : `${reduction.toFixed(1)} %`} |`);
+			console.log(`| ${position.name} | ${depth} | ${expectedMove} | ${baselineRevision ? timings[0].medianMs.toFixed(1) : '-'} | ${currentMs.toFixed(1)} | ${reduction === null ? '-' : `${reduction.toFixed(1)} %`} | ${baselineRevision ? timings[0].nodes : '-'} | ${timings.at(-1).nodes} |`);
 		}
 	}
 	if (values.output) {

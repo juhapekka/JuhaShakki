@@ -110,7 +110,9 @@ Kaikissa asemissa on mustan vuoro. Skripti tarkistaa siirto sarjan laillisuuden 
 
 Oletuksena käytetään syvyyksiä 2 ja 3. Parametri depth tarkoittaa nykyisessä toteutuksessa mustan ehdokassiirron jälkeisiä puolisiirtoja, ts. nämä vastaavat yhteensä kolmen ja neljän puolisiirron hakua. Kutakin asemaa, syvyyttä ja versiota kohti tehdään yksi lämmittelyhaku ja viisi mitattua hakua. Taulukossa esitetään aikojen mediaani. Raakatulokset sisältävät myös yksittäiset ajat sekä pienimmän ja suurimman ajan.
 
-Toistojen ja versioiden välillä tarkistetaan valitun siirron olevan sama ja laillinen eikä alkuperäinen lauta muutu. Tämä vertailutapa sopii nykyisiin optimointeihin joiden tarkoitus on säilyttää myös siirtojen tutkimisjärjestys.
+Skripti laskee myös haun solmumäärän yhdellä erillisellä haulla kustakin asemasta syvyyttä ja versiota kohti. Jokainen minimaxab kutsu lasketaan yhdeksi solmuksi. Solmumäärät tulostetaan taulukkoon ja tallennetaan json tuloksiin.
+
+Toistojen ja versioiden välillä tarkistetaan valitun siirron olevan sama ja laillinen eikä alkuperäinen lauta muutu. Tämä vertailutapa sopii optimointeihin, joilta odotetaan samaa siirtovalintaa. Jos juuritason siirtojärjestys myöhemmin muuttuu, yhtä hyvien siirtojen keskinäinen järjestys voi vaihtua ja vertailutapaa pitää tarkistaa.
 
 Vertailuversio voidaan lukea suoraan git historiasta vaihtamatta työhaaraa. Versioiden suoritusjärjestys vuorottelee mitattujen toistojen välillä, esim. optimointeja edeltävän version ja työhakemiston vertailu:
 
