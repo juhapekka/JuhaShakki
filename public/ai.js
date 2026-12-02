@@ -28,7 +28,7 @@ function evaluateSituationForBlack(tilanne) {
 		// keskustan läheisyys parantaa pisteitä. sotilaat saa
 		// keskustasta vähän lisää, ratsut ja lähet enemmän
 		// muut nappulat saa arvioinnissa vain materiaalipisteensä
-		const keskusta = 7 - Math.abs(7 - 2 * column(paikka)) - Math.abs(7 - 2 * row(paikka));
+		const keskusta = 7 - Math.abs(7 - 2 * (paikka & 7)) - Math.abs(7 - 2 * (paikka >> 3));
 		const paikkabonus = tyyppi == 'p'
 			? keskusta * 2
 			: tyyppi === 'n' || tyyppi === 'b'
