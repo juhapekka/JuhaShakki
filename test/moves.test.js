@@ -125,6 +125,23 @@ test('tavallisessa aloitusasemassa on 20 laillista siirtoa molemmille pelaajille
 	assert.deepEqual(boardi, ennen);
 });
 
+test('laudan kulmaruudut ovat oikean värisiä', () => {
+	const { app, lauta } = loadApp();
+	const order = app.getSquareDisplayOrder();
+
+	for (const [displayIndex, square, color] of [
+		[0, 56, 'light'],  // a8 vasemmalla ylhäällä
+		[7, 63, 'dark'],  // h8 oikealla ylhäällä
+		[56, 0, 'dark'],  // a1 vasemmalla alhaalla
+		[63, 7, 'light']  // h1 oikealla alhaalla
+	]) {
+		assert.equal(order[displayIndex], square);
+		const classes = lauta.children[displayIndex].className.split(' ');
+		assert.ok(classes.includes(color), `${app.squareName(square)}: ${color}`);
+		assert.equal(classes.includes(color == 'light' ? 'dark' : 'light'), false);
+	}
+});
+
 test('klikkaus korostaa valitun valkoisen nappulan lailliset siirrot', () => {
 	const { app, lauta } = loadApp();
 
