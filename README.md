@@ -61,6 +61,7 @@ Raportti sisältää vain public hakemiston tiedostot. Tulokset löytyvät [test
 - [Viikkoraportti 3](dokumentit/Viikkoraportti3.md)
 - [Viikkoraportti 4](dokumentit/Viikkoraportti4.md)
 - [Viikkoraportti 5](dokumentit/Viikkoraportti5.md)
+- [Viikkoraportti 6](dokumentit/Viikkoraportti6.md)
 
 ## Nykyinen tila
 - toteuttamattomat shakkisäännöt:
