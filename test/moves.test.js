@@ -12,6 +12,54 @@ function targets(app, board, from) {
 	return Array.from(moves).filter(move => move.from === from).map(move => move.to).sort((a, b) => a - b);
 }
 
+test('sotilaan kaksi pitkä siirto sallitaan vain oman värin lähtöriviltä', () => {
+	const { app } = loadApp();
+
+	for (const [piece, from, expected] of [
+		['P', 8, [16, 24]],   // a2 -> a3 tai a4
+		['p', 48, [32, 40]],  // a7 -> a6 tai a5
+		['P', 16, [24]],      // a3 -> a4
+		['p', 40, [32]],      // a6 -> a5
+		['P', 48, [56]],      // a7 -> a8, ei laudan ulkopuolelle
+		['p', 8, [0]]         // a2 -> a1, ei laudan ulkopuolelle
+	]) {
+		const board = paikka({ 4: 'K', 60: 'k', [from]: piece });
+		assert.deepEqual(targets(app, board, from), expected, `${piece} ruudussa ${app.squareName(from)}`);
+	}
+});
+
+test('sotilaan laillisten siirtojen kohteet pysyvät laudalla kaikilla riveillä', () => {
+	const { app } = loadApp();
+	
+	for (const piece of ['P', 'p']) {
+		for (let row = 0; row < 8; row += 1) {
+			const from = row * 8;
+			const board = paikka({ 4: 'K', 60: 'k', [from]: piece });
+			for (const to of targets(app, board, from)) {
+				assert.ok(to >= 0 && to < 64, `${piece}: ${from} -> ${to}`);
+			}
+		}
+	}
+});
+
+test('sotilaan kaksi pitkä askel edellyttää kahta tyhjää ruutua', () => {
+	const { app } = loadApp();
+
+	for (const [piece, from, oneStep, twoStep] of [
+		['P', 8, 16, 24],
+		['p', 48, 40, 32]
+	]) {
+		// myös vastustajan nappula estää etenemisen suoraan eteenpäin
+		for (const blocker of ['N', 'n']) {
+			const firstBlocked = paikka({ 4: 'K', 60: 'k', [from]: piece, [oneStep]: blocker });
+			assert.deepEqual(targets(app, firstBlocked, from), []);
+
+			const secondBlocked = paikka({ 4: 'K', 60: 'k', [from]: piece, [twoStep]: blocker });
+			assert.deepEqual(targets(app, secondBlocked, from), [oneStep]);
+		}
+	}
+});
+
 test('kuningas voi siirtyä kaikkiin kahdeksaan viereiseen ruutuun', () => {
 	const { app } = loadApp();
 
