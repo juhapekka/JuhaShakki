@@ -42,7 +42,18 @@ function evaluateSituationForBlack(tilanne) {
 }
 
 function orderCapturesFirst(position, moves) {
-	return [...moves].sort((first, second) => Number(Boolean(position[second.to])) - Number(Boolean(position[first.to])));
+	const captures = [];
+	const quiet = [];
+
+	for (const move of moves) {
+		if (position[move.to])
+			captures.push(move);
+		else
+			quiet.push(move);
+	}
+
+	// syönnit ensin
+	return captures.concat(quiet);
 }
 
 // minimax alphabeta karsinnalla.
