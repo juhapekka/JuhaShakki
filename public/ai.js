@@ -31,7 +31,7 @@ function evaluateSituationForBlack(tilanne) {
 		const keskusta = 7 - Math.abs(7 - 2 * column(paikka)) - Math.abs(7 - 2 * row(paikka));
 		const paikkabonus = tyyppi == 'p'
 			? keskusta * 2
-			: ['n', 'b'].includes(tyyppi)
+			: tyyppi === 'n' || tyyppi === 'b'
 				? keskusta * 3
 				: 0;
 
