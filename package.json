@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test test/*.test.js",
+    "benchmark": "node scripts/benchmark.js",
     "test:coverage": "node --experimental-test-coverage --test-coverage-include=\"public/*.js\" --test test/*.test.js"
   },
   "repository": {
