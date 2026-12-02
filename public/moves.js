@@ -154,6 +154,8 @@ function generateMoves(position, from, attackOnly = false) {
 
 function isSquareAttacked(position, square, attackingColor) {
 	for (let from = 0; from < 64; from += 1) {
+		if (!position[from])
+			continue;
 
 		if (getPieceColor(position[from]) != attackingColor)
 			continue;
@@ -173,6 +175,8 @@ function getLegalMoves(position, movingColor) {
 
 	// käy läpi koko lauta, kuningas pitää käsitellä erikseen
 	for (let from = 0; from < 64; from += 1) {
+		if (!position[from])
+			continue;
 
 		if (getPieceColor(position[from]) != movingColor)
 			continue;
