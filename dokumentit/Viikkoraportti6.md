@@ -12,3 +12,4 @@
 - 1h noi vertaispalautteen asioiden läpikäynti
 - 6h optimoinnit + benchmarkkaus
 - 4h lisää optimointeja + uusia testeja pitämään korjattu isSquareAttacked() kurissa
+- 1h käyttöohje
