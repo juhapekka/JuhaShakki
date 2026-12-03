@@ -1,7 +1,5 @@
 # JuhaShakki – testausdokumentti
 
-....kattavuusraporttia, testitapauksia ja suorituskykymittauksia täydennetään jahka niistä tulee lisää dokumentoitavaa.
-
 ## Testausmenetelmä
 
 Automaattiset testit on toteutettu node.js:n node:test testikehyksellä ja node:assert/strict tarkistuksilla. 
@@ -18,7 +16,7 @@ Testeissä käytetään tavallista aloitusasemaa, käsin kirjoitettuja lautatila
 
 | Testitiedosto | Testien määrä | Testattavat asiat |
 |---|---:|---|
-| [moves.test.js](../test/moves.test.js) | 7 | Kuninkaan liikkeet, uhattujen ruutujen välttäminen, aloitusaseman siirrot ja käyttöliittymän kohderuutujen korostus. |
+| [moves.test.js](../test/moves.test.js) | 16 | Suora hyökkäystarkistus, kuninkaan liikkeet, sotilaan kaksoisaskel, laudan reunat ja värit, aloitusaseman siirrot sekä käyttöliittymän kohderuutujen korostus. |
 | [minimax.test.js](../test/minimax.test.js) | 6 | Arviointifunktio, syvyysraja, maksimointi ja minimointi, matti ja patti, siirtovalinta sekä alpha–beta-karsinta. |
 | [difficulty.test.js](../test/difficulty.test.js) | 2 | Vaikeusasteen näyttäminen ja valitun vaikeuden välittäminen haulle. |
 | [worker.test.js](../test/worker.test.js) | 6 | Worker-skriptin hakutulos, vuoron lukitus, ajastimen ja haun peruminen, vanhat vastaukset sekä workerin virheet. |
@@ -39,6 +37,8 @@ Seuraavat esimerkit kuvaavat testien syötteitä ja odotettuja tuloksia. Niiden 
 | Vaikeusvalinnat easy, normal ja difficult | Workerille lähetetään nykyinen lauta ja vastaavasti syvyys 0, 2 tai 5. Testissä worker korvataan viestit tallentavalla oliolla. Uuden pelin tilatekstin testissä varmistetaan myös valitun vaikeuden näkyminen. |
 
 Arviointifunktion testeissä varmistetaan lisäksi kuningattaren pisteiden etumerkki ja sotilaan, ratsun ja lähetin keskustassa sijaitsemisen hyöty. Sotilaattomalla lähtöasemalla tarkistetaan myös että omat nappulat ja vastustajan kuningattaren uhka estävät kuninkaan siirrot oikein.
+
+Suoran hyökkäystarkistuksen testeissä tarkistetaan tornin, lähetin ja kuningattaren linjat sekä molempien värien nappuloiden aiheuttamat esteet, sotilaiden hyökkäyssuunnat, ratsujen ja kuninkaiden uhkat ja reunojen yli kiertymisen estäminen. 20 ennalta valitulla siirrolla rakennetussa asemassa verrataan molempien värien kaikkien ruudun uhkatietoa attackOnly listojen avulla laskettavaan tulokseen. Kaikki 30 automaattista testiä läpäisivät 3.12.2026.
 
 ## Testien toistaminen
 
@@ -64,7 +64,7 @@ Kattavuus mitataan Node.js:n omalla testikehyksellä ilman ulkoisia riippuvuuksi
 npm run test:coverage
 ```
 
-Komento käyttää --experimental-test-coverage toimintoa ja rajaa raportin public/*.js-tiedostoihin. Testiapukoodi ei siis vaikuta alla oleviin prosentteihin. Testilatauksissa vm-ympäristölle annetaan lähdetiedostojen absoluuttiset polut minkä avulla mittaus tunnistaa myös vm:ssä suoritettavan pelikoodin.
+Komento käyttää --experimental-test-coverage toimintoa ja rajaa raportin public/*.js-tiedostoihin. Testikoodi ei vaikuta alla oleviin prosentteihin. Testilatauksissa vm-ympäristölle annetaan lähdetiedostojen absoluuttiset polut minkä avulla mittaus tunnistaa myös vm:ssä suoritettavan pelikoodin.
 
 Mittaus 28.11.2026, Node.js v22.13.0, kaikki 21 testiä läpäisivät:
 
@@ -84,8 +84,6 @@ Rivikattavuus kertoo suoritetut rivit, haarakattavuus ehtojen eri suorituspolut 
 
 Nykyinen mattitesti tunnistaa jo päättyneen aseman mutta se ei vielä osoita että tekoäly löytää useamman siirron pakotetun matin tai osaa välttää vastustajan mattijatkon. Alpha–beta-karsinnan testi tarkistaa pienen tunnetun puun; laajempaa vertailua tavalliseen minimaxiin ei ole tehty. Tornien, lähettien, ratsujen ja sotilaiden siirtosääntöjen kattavaa erillistestausta sekä sotilaan korotuksen testejä voisi tältä pohjalta lisätä.
 
-Seuraavaksi testausta voisi täydentää tunnetuilla taktisilla asemilla, minimaxin ja alpha–beta-haun tulosten vertailulla sekä selaimessa tehtävällä koko pelivuoron tarkistuksella. 
-
 ## Empiirinen testaus ja kuvaajat
 
 Hakuaikoja mitataan erillisellä [mittausskriptillä](../scripts/benchmark.js). Se käyttää samoja Node.js työkaluja kuin muut testit, eli ilman ulkoisia riippuvuuksia.
@@ -96,7 +94,7 @@ Aja projektin juuressa:
 npm run benchmark
 ```
 
-Skripti lataa board.js-, moves.js- ja ai.js-tiedostot node:vm-ympäristöön. Ajastus ympäröi vain chooseSearchedMove(position, depth) -kutsua: tiedostojen lataus, asemien valmistelu ja tulosten tarkistukset eivät kuulu hakuaikaan. Käyttöliittymä ja workerin käynnistys tai viestinvälitys jäävät mittauksen ulkopuolelle. Node-ympäristössä mitatut ajat eivät kerro selaimen vasteaikaa
+Skripti lataa board.js-, moves.js- ja ai.js-tiedostot node:vm-ympäristöön. Ajastus ympäröi vain chooseSearchedMove(position, depth) -kutsua, muuta pelikoodia ei lasketa mukaan vertailuun. Node-ympäristössä mitatut ajat eivät kerro selaimen vasteaikaa
 
 ### Asemat ja mittausmenetelmä
 
@@ -108,11 +106,11 @@ Kaikissa asemissa on mustan vuoro. Skripti tarkistaa siirto sarjan laillisuuden 
 | Keskipeli | Aloitusasemasta siirrot e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d3 f8c5 c2c3 d7d6 b1d2 c8g4 h2h3 g4h5 d1b3. |
 | Loppupeli | Valkoisella Kg2, Re1, sotilaat f2, g3 ja h4. Mustalla Kg7, Re8, sotilaat f7, g6 ja h7. |
 
-Oletuksena käytetään syvyyksiä 2 ja 3. Parametri depth tarkoittaa nykyisessä toteutuksessa mustan ehdokassiirron jälkeisiä puolisiirtoja, ts. nämä vastaavat yhteensä kolmen ja neljän puolisiirron hakua. Kutakin asemaa, syvyyttä ja versiota kohti tehdään yksi lämmittelyhaku ja viisi mitattua hakua. Taulukossa esitetään aikojen mediaani. Raakatulokset sisältävät myös yksittäiset ajat sekä pienimmän ja suurimman ajan.
+Oletuksena käytetään syvyyksiä 2 ja 3. Parametri depth tarkoittaa nykyisessä toteutuksessa mustan ehdokassiirron jälkeisiä puolisiirtoja, ts. nämä vastaavat yhteensä kolmen ja neljän puolisiirron hakua. Kutakin asemaa, syvyyttä ja versiota kohti tehdään yksi lämmittelyhaku ja viisi mitattua hakua. Taulukossa esitetään aikojen mediaani. 
 
-Skripti laskee myös haun solmumäärän yhdellä erillisellä haulla kustakin asemasta syvyyttä ja versiota kohti. Jokainen minimaxab kutsu lasketaan yhdeksi solmuksi. Solmumäärät tulostetaan taulukkoon ja tallennetaan json tuloksiin.
+Skripti laskee myös haun solmumäärän yhdellä erillisellä haulla kustakin asemasta syvyyttä ja versiota kohti. Jokainen minimaxab kutsu lasketaan yhdeksi solmuksi. Solmumäärät tulostetaan taulukkoon ja tallennetaan tuloksiin.
 
-Toistojen ja versioiden välillä tarkistetaan valitun siirron olevan sama ja laillinen eikä alkuperäinen lauta muutu. Tämä vertailutapa sopii optimointeihin, joilta odotetaan samaa siirtovalintaa. Jos juuritason siirtojärjestys myöhemmin muuttuu, yhtä hyvien siirtojen keskinäinen järjestys voi vaihtua ja vertailutapaa pitää tarkistaa.
+Toistojen ja versioiden välillä tarkistetaan valitun siirron olevan sama ja laillinen eikä alkuperäinen lauta muutu. Tämä vertailutapa sopii optimointeihin joilta odotetaan samoja valintoja. Jos juuritason siirtojärjestys myöhemmin muuttuu, yhtä hyvien siirtojen keskinäinen järjestys voi vaihtua ja vertailutapaa pitää korjata.
 
 Vertailuversio voidaan lukea suoraan git historiasta vaihtamatta työhaaraa. Versioiden suoritusjärjestys vuorottelee mitattujen toistojen välillä, esim. optimointeja edeltävän version ja työhakemiston vertailu:
 
@@ -128,7 +126,7 @@ Syvyyksiä ja toistomäärää voi muuttaa esimerkiksi näin:
 npm run benchmark -- --depths 1,2 --repeats 3
 ```
 
-Vertailut kannattaa ajaa samalla koneella ja node-versiolla muun kuormituksen ollessa vähäistä. Viisi toistoa antaa alustavan kuvan suorituskyvystä, mutta yksittäinen mittaus ei takaa samanlaista nopeutusta muissa asemissa tai ympäristöissä.
+Vertailut kannattaa ajaa samalla koneella ja node-versiolla muun kuormituksen ollessa vähäistä. Viisi toistoa antaa alustavan kuvan suorituskyvystä, yksittäinen mittaus ei kuitenkaan takaa samanlaista nopeutusta muissa asemissa tai ympäristöissä.
 
 ### Ensimmäiset mittaustulokset 2.12.2026
 
@@ -145,4 +143,25 @@ Alla ovat viiden mitatun haun mediaanit millisekunteina. Ajan vähennys lasketaa
 | Loppupeli | 2 | e8e1 | 251,2 | 180,1 | 28,3 % |
 | Loppupeli | 3 | e8e1 | 1605,7 | 1151,1 | 28,3 % |
 
-Optimointien yhteisvaikutus lyhensi hakuaikaa kaikissa tämän ajon tapauksissa. Vaikutus vaihteli aseman mukaan; mittaus ei erittele yksittäisten optimointien osuutta. Syvyyden kasvattaminen kahdesta kolmeen kasvatti hakuaikaa selvästi, eli nämä muutokset eivät poista syvemmän haun kustannusta
+Optimointien yhteisvaikutus lyhensi hakuaikaa kaikissa tämän ajon tapauksissa, vaikutus vaihteli aseman mukaan. Syvyyden kasvattaminen kahdesta kolmeen kasvatti hakuaikaa selvästi, eli nämä muutokset eivät poista syvemmän haun kustannusta
+
+### Suora hyökkäystarkistus 3.12.2026
+
+Muutin isSquareAttacked tekemään tarkistuksen suoraan kohderuudun ympäriltä. Sotilaiden ja ratsujen lähtöruudut tarkistetaan suoraan ja kahdeksasta suunnasta tarkastetaan vain ensimmäinen vastaan tuleva nappula. getLegalMoves hakualgoritmi säilyiv ennallaan.
+
+Vertailuun tuli commit db59627 ja uutena versiona suora hyökkäystarkistus.
+
+```sh
+npm run benchmark -- --compare db59627 --output dokumentit/mittaukset/suora-hyokkaystarkistus.json
+```
+
+| Asema | Syvyys | Ennen, ms | Jälkeen, ms | Ajan vähennys | Solmut molemmissa versioissa |
+|---|---:|---:|---:|---:|---:|
+| Avaus | 2 | 528,4 | 101,6 | 80,8 % | 1074 |
+| Avaus | 3 | 4875,8 | 908,3 | 81,4 % | 11240 |
+| Keskipeli | 2 | 2492,6 | 440,9 | 82,3 % | 3706 |
+| Keskipeli | 3 | 7269,8 | 1326,8 | 81,7 % | 10447 |
+| Loppupeli | 2 | 179,8 | 84,9 | 52,8 % | 1267 |
+| Loppupeli | 3 | 1138,2 | 547,2 | 51,9 % | 7949 |
+
+Solmumäärät pysyi samoina, ts. nopeutus tuli asemien käsittelystä. Haku oli noin 2 .. 6 kertaa nopeampi. [Raakamittaukset](mittaukset/suora-hyokkaystarkistus.json) tiedostossa on yksityiskohdat mittauksessa nähdystä muutoksesta.
