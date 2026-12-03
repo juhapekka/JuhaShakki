@@ -71,9 +71,6 @@ function createSquareButton(square) {
 	const isSelected = selectedSquare === square;
 	const isTarget = isWhiteTargetSquare(square);
 
-	if (isSelected)
-		console.log("isSelected");
-
 	const button = document.createElement('button');
 	button.className = [
 		'square',
