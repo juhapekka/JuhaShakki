@@ -6,7 +6,9 @@
 - lisäsin laudan reunoille koordinaatit niin on helpompi nähdä mikä mikin koordinaatti on
 - simppeleitä optimointeja keskittyen javascript kielen ominaisuuksiin
 - tein leikkaa-ja-liimaa tekniinalla benchmark skriptin toisesta omasta projektista ja näyttää toimivan kivasti, laitoin sen tuottamaan taulukon minkä voin suoraan laittaa tuonne testaus dokumenttiin. Nähtävästi noilla yksinkertaisilla optimoineilla sain aika ison vaikutuksen. Täytyy kattoa miten toi nyt toimii, seuraavat optimoinnit varmaan pitäisi koskea minimaxin ja alpha-betan sielunelämään
+- Löysin isoimman syylisen hidasteluun; isSquareAttacked() koodi hukkasi rekursiossa aikaa turhaan. Tein tuohon suorien tarkistukset ja hakuajat huonoimmillaankin putosi puoleen.
 
 ### Ajankäyttö tällä viikolla
 - 1h noi vertaispalautteen asioiden läpikäynti
 - 6h optimoinnit + benchmarkkaus
+- 4h lisää optimointeja + uusia testeja pitämään korjattu isSquareAttacked() kurissa
