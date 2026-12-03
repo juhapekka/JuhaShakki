@@ -61,6 +61,7 @@ Mittaus käyttää kolmea kiinteää asemaa ja syvyyksiä 2 ja 3. Vertailu git-h
 
 ## Dokumentit
 
+- [Käyttöohje](dokumentit/Käyttöohje.md)
 - [Määrittelydokumentti](dokumentit/Määrittelydokumentti.md)
 - [Toteutusdokumentti](dokumentit/Toteutusdokumentti.md)
 - [Testausdokumentti](dokumentit/Testausdokumentti.md)
