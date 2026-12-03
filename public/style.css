@@ -17,6 +17,19 @@ main {
     padding: 24px 0 30px;
 }
 
+h1 { 
+    margin: 5px 0 2px;
+    font-family: Georgia, serif;
+    font-size: clamp(2rem, 8vw, 3.3rem);
+    font-weight: 500;
+}
+
+#status {
+    min-height: 1.5em;
+    color: #c9d7ce;
+    margin: 0 0 18px;
+}
+
 .board-frame {
     display: grid;
     grid-template-columns: 1.6rem minmax(0, 1fr) 1.6rem;
