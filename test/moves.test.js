@@ -12,6 +12,110 @@ function targets(app, board, from) {
 	return Array.from(moves).filter(move => move.from === from).map(move => move.to).sort((a, b) => a - b);
 }
 
+test('linjan ensimmäinen nappula ratkaisee tornin, lähetin ja kuningattaren uhan', () => {
+	const { app } = loadApp();
+
+	for (const color of ['valkoinen', 'musta']) {
+		const pieceForColor = piece => color == 'valkoinen' ? piece.toUpperCase() : piece;
+
+		for (const [colStep, rowStep] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+			const from = app.squareIndex(3 + 2 * colStep, 3 + 2 * rowStep);
+			const middle = app.squareIndex(3 + colStep, 3 + rowStep);
+			const diagonal = colStep != 0 && rowStep != 0;
+
+			for (const type of ['r', 'b', 'q']) {
+				const board = paikka({ [from]: pieceForColor(type) });
+				const expected = type == 'q' || type == (diagonal ? 'b' : 'r');
+
+				assert.equal(app.isSquareAttacked(board, 27, color), expected);
+				// molempien värien nappulat katkaisevat linjan
+				for (const blocker of ['N', 'n']) {
+					board[middle] = blocker;
+					assert.equal(app.isSquareAttacked(board, 27, color), false);
+				}
+			}
+		}
+	}
+});
+
+test('sotilas uhkaa vain värinsä mukaisiin diagonaaliruutuihin ja ei laudan reunan yli', () => {
+	const { app } = loadApp();
+
+	for (const [piece, from, target, expected] of [
+		['P', 18, 27, true], ['P', 20, 27, true],
+		['P', 34, 27, false], ['P', 36, 27, false], ['P', 19, 27, false],
+		['p', 34, 27, true], ['p', 36, 27, true],
+		['p', 18, 27, false], ['p', 20, 27, false], ['p', 35, 27, false],
+		['P', 15, 24, false], ['P', 8, 15, false],
+		['p', 48, 39, false], ['p', 55, 48, false]
+	]) {
+		assert.equal(app.isSquareAttacked(paikka({ [from]: piece }), target, app.getPieceColor(piece)), expected);
+	}
+});
+
+test('ratsun ja kuninkaan uhat tarkistetaan molemmilla väreillä ilman reunojen ylitystä', () => {
+	const { app } = loadApp();
+
+	for (const [knight, king, blocker] of [['N', 'K', 'p'], ['n', 'k', 'P']]) {
+		const color = app.getPieceColor(knight);
+
+		for (const from of [10, 12, 17, 21, 33, 37, 42, 44]) {
+			assert.equal(app.isSquareAttacked(paikka({ [from]: knight, 26: blocker, 28: blocker }), 27, color), true);
+		}
+
+		for (const from of [18, 19, 20, 26, 28, 34, 35, 36]) {
+			assert.equal(app.isSquareAttacked(paikka({ [from]: king }), 27, color), true);
+		}
+
+		assert.equal(app.isSquareAttacked(paikka({ 11: king }), 27, color), false);
+
+		for (const piece of [knight, king])
+			assert.equal(app.isSquareAttacked(paikka({ 7: piece }), 8, color), false);
+	}
+});
+
+test('sidottu nappula lasketaan uhkaavaksi vaikka se ei saa tehdä ko siirtoa', () => {
+	const { app } = loadApp();
+	const board = paikka({ 4: 'K', 12: 'N', 60: 'r', 63: 'k' });
+
+	assert.equal(app.isSquareAttacked(board, 29, 'valkoinen'), true);
+	assert.equal(targets(app, board, 12).includes(29), false);
+});
+
+test('suora hyökkäystarkistus vastaa siirtolistoista laskettua tulosta', () => {
+	const { app } = loadApp();
+	let board = Array.from(app.createInitialBoard());
+	let color = 'valkoinen';
+
+	for (let ply = 0; ply < 20; ply += 1) {
+		const before = [...board];
+
+		for (const attackingColor of ['valkoinen', 'musta']) {
+			const attacked = new Set();
+
+			for (let from = 0; from < 64; from += 1) {
+				if (app.getPieceColor(board[from]) == attackingColor)
+					for (const move of app.generateMoves(board, from, true)) attacked.add(move.to);
+			}
+
+			for (let square = 0; square < 64; square += 1)
+				assert.equal(app.isSquareAttacked(board, square, attackingColor), attacked.has(square), `puolisiirto ${ply}, ${attackingColor}, ruutu ${square}`);
+		}
+		assert.deepEqual(board, before);
+
+		const moves = app.getLegalMoves(board, color);
+		
+		if (!moves.length)
+			break;
+
+		board = Array.from(app.applyMove(board, moves[(ply * 7 + 3) % moves.length]));
+		color = app.getOpponentColor(color);
+	}
+
+	assert.equal(app.isSquareAttacked(board, -1, 'valkoinen'), false);
+	assert.equal(app.isSquareAttacked(board, 64, 'musta'), false);
+});
+
 test('sotilaan kaksi pitkä siirto sallitaan vain oman värin lähtöriviltä', () => {
 	const { app } = loadApp();
 
