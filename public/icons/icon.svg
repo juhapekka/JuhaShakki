@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title description">
+  <title id="title">JuhaShakki</title>
+  <desc id="description">Vaalea ratsu vihreässä ympyrässä, jossa on kullanvärinen reunus.</desc>
+  <rect width="512" height="512" fill="#101815"/>
+  <circle cx="256" cy="256" r="224" fill="#284a3f" stroke="#d2a66d" stroke-width="8"/>
+  <path d="M161 365c3-45 22-79 53-109l-30 16c-13 8-30 4-38-9l-20-23c-4-5-3-13 2-18l75-80-3-33 34 21c19-5 46-1 68 13 46 29 63 73 59 120-3 44-25 69-21 102Z" fill="#fff8e7"/>
+  <path d="M279 153c44 24 59 66 53 105-4 36-19 64-17 87" fill="none" stroke="#d2a66d" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="193" cy="193" r="7" fill="#20352e"/>
+  <circle cx="144" cy="229" r="4" fill="#20352e"/>
+  <path d="m141 247 22 1" fill="none" stroke="#20352e" stroke-width="6" stroke-linecap="round"/>
+  <rect x="145" y="370" width="215" height="23" rx="8" fill="#fff8e7"/>
+  <rect x="133" y="399" width="240" height="20" rx="8" fill="#d2a66d"/>
+</svg>
