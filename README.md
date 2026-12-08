@@ -18,6 +18,7 @@ Avaa sitten [http://127.0.0.1:8000](http://127.0.0.1:8000).
 Palvelimen voi pysäyttää painamalla Ctrl+C. Myös esimerkiksi VS Coden Live Server sopii paikalliseen käynnistämiseen. Julkaistua peliä voi pelata suoraan selaimessa.
 
 Käyttöliittymässä on vaikeusasteen valinta (helppo/normaali/vaikea), pelin uudelleen käynnistäminen ja itse shakkilauta. Peli aloitetaan tekemällä ensimmäinen siirto valkoisilla nappuloilla. Siirron jälkeen tietokone tekee vastasiirron. Pelaajan siirrot on estetty tietokoneen vuoron ajan, mutta uuden pelin voi aloittaa myös laskennan aikana. Vaikeusastetta voi vaihtaa pelin kuluessa ja se vaikuttaa seuraavan haun alussa valittavaan hakusyvyyteen.
+Laudan vieressä oleva siirtohistoria näyttää aiemman aseman, kun viet osoittimen siirron päälle.
 
 ## Kehitysympäristön asennus
 

@@ -31,6 +31,10 @@ Tietokoneen vuoron aikana laudan klikkaukset eivät tee siirtoja.
 
 Tietokoneen siirto näytetään tilatekstissä lähtö- ja kohderuudun yhdistelmänä. Esimerkiksi g8f6 tarkoittaa siirtoa ruudusta g8 ruutuun f6.
 
+## Siirtohistoria
+
+Laudan oikealla puolella jokainen siirto omalla tekstirivillään, kapealla näytöllä lista menee laudan alapuolelle. Vie osoitin siirron päälle nähdäksesi aseman ko. siirron jälkeen. Kun osoitin poistuu siirron päältä lauta palaa käynnissä olevaan peliin.
+
 ## Vaikeusaste
 
 | Valinta | Vaikutus |
