@@ -72,6 +72,7 @@ Mittaus käyttää kolmea kiinteää asemaa ja syvyyksiä 2 ja 3. Vertailu git-h
 - [Viikkoraportti 4](dokumentit/Viikkoraportti4.md)
 - [Viikkoraportti 5](dokumentit/Viikkoraportti5.md)
 - [Viikkoraportti 6](dokumentit/Viikkoraportti6.md)
+- [Viikkoraportti 7](dokumentit/Viikkoraportti7.md)
 
 ## Nykyinen tila
 - toteuttamattomat shakkisäännöt:
