@@ -84,7 +84,7 @@ function makeComputerMove() {
 }
 
 function makePlayerMove(move) {
-	if (isGameFinished || isComputerThinking)
+	if (isGameFinished || isComputerThinking || isHistoryPreview())
 		return;
 
 	board = applyMove(board, move);
@@ -101,15 +101,10 @@ function makePlayerMove(move) {
 		}, 280);
 	}
 
-	/*
-	for (const x of historia) {
-		console.log(" " + (x&0x3f) + " " + (x>>6));
-	}
-	*/
-	}
+}
 
 	function handleSquareClick(square, isTarget) {
-	if (isGameFinished || isComputerThinking)
+	if (isGameFinished || isComputerThinking || isHistoryPreview())
 		return;
 
 	if (selectedSquare != null && isTarget) {
@@ -128,6 +123,7 @@ function makePlayerMove(move) {
 function resetGame() {
 	cancelComputerMove();
 	historia = [];
+	resetHistoryView();
 	isGameFinished = false;
 	selectedSquare = null;
 	const difficulty = getSelectedDifficulty();

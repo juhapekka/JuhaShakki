@@ -23,6 +23,10 @@ function encodeMove(from, to) {
 	return (from << 6) | to;
 }
 
+function decodeMove(move) {
+	return { from: move >> 6, to: move & 63 };
+}
+
 function createInitialBoard() {
 	return [
 		'R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R',

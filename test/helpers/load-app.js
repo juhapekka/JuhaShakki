@@ -33,11 +33,39 @@ function loadApp(difficulty = 'normal') {
 			callback();
 	}
 
-	const lauta = {
-		children: [],
-		replaceChildren() { this.children = []; },
-		append(button) { this.children.push(button); }
-	};
+	// tää tarvitaan vain historian takia, muuten createElement voisi olla tyhjä
+	function createElement() {
+		const element = {
+			children: [], className: '', textContent: '', hidden: false, disabled: false,
+			scrollHeight: 0, scrollTop: 0, attributes: {},
+			replaceChildren(...children) { this.children = children; },
+			append(...children) { this.children.push(...children); },
+			setAttribute(name, value) { this.attributes[name] = String(value); },
+			getAttribute(name) { return this.attributes[name]; }
+		};
+
+		element.classList = {
+			contains: name => element.className.split(' ').includes(name),
+			toggle: (name, force) => {
+				const classes = new Set(element.className.split(' ').filter(Boolean));
+				const enabled = force ?? !classes.has(name);
+
+				if (enabled)
+					classes.add(name);
+				else
+					classes.delete(name);
+
+				element.className = [...classes].join(' ');
+				
+				return enabled;
+			}
+		};
+		return element;
+	}
+
+	const lauta = createElement();
+	const body = createElement();
+	const historyList = createElement();
 	const statusElement = { textContent: '' };
 	const difficultyElement = { value: difficulty };
 	const newGameElement = {};
@@ -45,7 +73,8 @@ function loadApp(difficulty = 'normal') {
 		'#board': lauta,
 		'#status': statusElement,
 		'#vaikeus': difficultyElement,
-		'#uusipeli': newGameElement
+		'#uusipeli': newGameElement,
+		'#move-history': historyList
 	};
 	const app = createContext({
 		Worker: TestWorker,
@@ -56,14 +85,25 @@ function loadApp(difficulty = 'normal') {
 		},
 		clearTimeout: id => timers.delete(id),
 		document: {
+			body,
 			querySelector: selector => elements[selector] ?? null,
-			createElement: () => ({})
+			createElement
 		}
 	});
 	for (const { filename, source } of scripts) {
 		runInContext(source, app, { filename });
 	}
-	return { app, lauta, statusElement, difficultyElement, newGameElement, workers, timers, runTimers };
+	return { app,
+			 lauta,
+			 statusElement,
+			 difficultyElement,
+			 newGameElement,
+			 workers,
+			 timers,
+			 runTimers,
+			 body,
+			 historyList
+			};
 }
 
 module.exports = { loadApp };

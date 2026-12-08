@@ -13,7 +13,7 @@ body {
 }
 
 main {
-    width: min(92vw, 570px);
+    width: min(94vw, 720px);
     padding: 24px 0 30px;
 }
 
@@ -132,4 +132,67 @@ button, select {
 
 button:hover {
     background: #2e4a3e;
+}
+
+
+.game-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 570px) minmax(100px, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.history-panel h2 {
+    margin: 0 0 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+#move-history {
+    overflow-y: auto;
+    max-height: 570px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.history-move {
+    width: fit-content;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+.history-move.is-displayed {
+    color: #fff3cc;
+    text-shadow: 0 0 8px #f3c965, 0 0 14px #f3c96566;
+}
+
+.history-move:focus-visible {
+    outline: 2px solid #f3c965;
+    outline-offset: 3px;
+}
+
+.square:disabled {
+    cursor: default;
+}
+
+body.history-preview {
+    background: radial-gradient(circle at top, #743d34, #281313 65%);
+}
+
+.history-preview .board-frame {
+    background: #9e4b42;
+    box-shadow: 0 18px 48px #21050599;
+}
+
+.history-preview .board-coordinates {
+    color: #fff8e7;
+}
+
+
+@media (max-width: 740px) {
+    main { width: min(92vw, 570px); }
+    .game-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    #move-history { max-height: 240px; }
 }
