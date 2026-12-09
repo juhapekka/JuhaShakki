@@ -1,5 +1,7 @@
 # JuhaShakki – testausdokumentti
 
+Päivitetty 9.12.2026. Kaikki 37 automaattista testiä läpäisivät samalla päivämäärällä tehdyn kattavuusajon. Testejä ei ohitettu.
+
 ## Testausmenetelmä
 
 Automaattiset testit on toteutettu node.js:n node:test testikehyksellä ja node:assert/strict tarkistuksilla. 
@@ -20,8 +22,10 @@ Testeissä käytetään tavallista aloitusasemaa, käsin kirjoitettuja lautatila
 | [minimax.test.js](../test/minimax.test.js) | 6 | Arviointifunktio, syvyysraja, maksimointi ja minimointi, matti ja patti, siirtovalinta sekä alpha–beta-karsinta. |
 | [difficulty.test.js](../test/difficulty.test.js) | 2 | Vaikeusasteen näyttäminen ja valitun vaikeuden välittäminen haulle. |
 | [worker.test.js](../test/worker.test.js) | 6 | Worker-skriptin hakutulos, vuoron lukitus, ajastimen ja haun peruminen, vanhat vastaukset sekä workerin virheet. |
+| [history.test.js](../test/history.test.js) | 7 | Historia, aiempien asemien näyttäminen ja palaaminen peliin, uusimman aseman tunnistaminen, workerin vastaus historian näytön aikana, uuden pelin aloitus, syöntien ja korotusten näyttäminen historiasta. |
+| **Yhteensä** | **37** | |
 
-Seuraavat esimerkit kuvaavat testien syötteitä ja odotettuja tuloksia. Niiden tarkistukset läpäisivät viikolla4 suoritetun testiajon
+Seuraavat esimerkit kuvaavat testien syötteitä ja odotettuja tuloksia. Niiden tarkistukset läpäisivät 9.12.2026 suoritetun testiajon.
 
 | Syöte tai tilanne | Tarkistettava tulos |
 |---|---|
@@ -35,6 +39,12 @@ Seuraavat esimerkit kuvaavat testien syötteitä ja odotettuja tuloksia. Niiden 
 | Keinotekoinen hakupuu max(min(3, 5), min(2, 100)) | Tulos on 3. Vain lehdet 3, 5 ja 2 arvioidaan: lehti 100 karsitaan. Vastaluvuilla ja valkoisen vuorolla tulos on -3 ja vastaava karsinta toimii. |
 | Aloitusasemassa valitaan e2-sotilas | Käyttöliittymä korostaa e3- ja e4-ruudut. Vastustajan nappulan tai muun tyhjän ruudun valitseminen ei vaihda valintaa. |
 | Vaikeusvalinnat easy, normal ja difficult | Workerille lähetetään nykyinen lauta ja vastaavasti syvyys 0, 2 tai 5. Testissä worker korvataan viestit tallentavalla oliolla. Uuden pelin tilatekstin testissä varmistetaan myös valitun vaikeuden näkyminen. |
+| Aloitusasemasta e2-e4 ja workerin vastauksena e7-e5 | Historiassa on kaksi riviä, e2-e4 ja e7-e5. Uusin siirto on merkitty näytettäväksi ja aiempi rivielementti säilyy samana vastauksen jälkeen. |
+| Samassa asemassa hiiren pointteri viedään ensimmäisen siirron kohdalle | Laudalla näytetään e2-e4 jälkeinen asema. Historian katselua osoittava css otetaan käyttöön, laudan painikkeet pois käytöstä ja siirtoyritykset estetty. Pointterin poistuessa palataan e7-e5 jälkeiseen asemaan, aiempi valinta säilyy. |
+| Pointteri viedään uusimman siirron päälle | Uusimman siirron katselu ei lukitse lautaa historiaksi. |
+| Osoitin on e2-e4 rivillä ja samalla worker palauttaa e7-e5 | Pelilauta päivittyy mutta näkyvissä säilyy e2-e4 jälkeinen asema. Pointterin poistuminen tuo näkyviin uusimman aseman. |
+| Uusi peli aloitetaan vanhan aseman katselun aikana | Historia tyhjenee ja ui palautuu aloitusasemaan. |
+| Aloitusasemasta a2-a4 h7-h5 a4-a5 h5-h4 a5-a6 h4-h3 a6-b7 h3-g2 b7-a8 g2-f1 | Historiasta näytetyissä asemissa näkyy syönnit b7 ja g2 ja valkoinen kuningatar a8 ja musta kuningatar f1. |
 
 Arviointifunktion testeissä varmistetaan lisäksi kuningattaren pisteiden etumerkki ja sotilaan, ratsun ja lähetin keskustassa sijaitsemisen hyöty. Sotilaattomalla lähtöasemalla tarkistetaan myös että omat nappulat ja vastustajan kuningattaren uhka estävät kuninkaan siirrot oikein.
 
@@ -54,7 +64,11 @@ Yksittäisen testitiedoston voi ajaa esimerkiksi näin:
 node --test test/minimax.test.js
 ```
 
-Testiajossa 28.11.2026 oli käytössä node.js v22.13.0. Kaikki 21 testiä läpäisivät eikä testejä ohitettu.
+Historiatestit voi ajaa vastaavasti komennolla 
+
+```sh
+node --test test/history.test.js
+```
 
 ## Yksikkötestauksen kattavuusraportti
 
@@ -66,23 +80,27 @@ npm run test:coverage
 
 Komento käyttää --experimental-test-coverage toimintoa ja rajaa raportin public/*.js-tiedostoihin. Testikoodi ei vaikuta alla oleviin prosentteihin. Testilatauksissa vm-ympäristölle annetaan lähdetiedostojen absoluuttiset polut minkä avulla mittaus tunnistaa myös vm:ssä suoritettavan pelikoodin.
 
-Mittaus 28.11.2026, Node.js v22.13.0, kaikki 21 testiä läpäisivät:
+Mittaus 9.12.2026, Node.js v22.13.0, kaikki 37 testiä läpäisivät:
 
 | Tiedosto | Rivit % | Haarat % | Funktiot % |
 |---|---:|---:|---:|
 | [ai-worker.js](../public/ai-worker.js) | 100,00 | 100,00 | 100,00 |
 | [ai.js](../public/ai.js) | 100,00 | 100,00 | 100,00 |
-| [app.js](../public/app.js) | 92,86 | 88,57 | 100,00 |
-| [board.js](../public/board.js) | 100,00 | 95,83 | 100,00 |
-| [moves.js](../public/moves.js) | 100,00 | 97,30 | 100,00 |
-| [ui.js](../public/ui.js) | 100,00 | 100,00 | 87,50 |
-| **Pelikoodi yhteensä** | **98,41** | **96,41** | **97,83** |
+| [app.js](../public/app.js) | 92,65 | 89,47 | 100,00 |
+| [board.js](../public/board.js) | 100,00 | 100,00 | 100,00 |
+| [moves.js](../public/moves.js) | 100,00 | 99,13 | 100,00 |
+| [ui.js](../public/ui.js) | 100,00 | 98,11 | 94,44 |
+| **Pelikoodi yhteensä** | **98,74** | **97,79** | **98,18** |
 
 Rivikattavuus kertoo suoritetut rivit, haarakattavuus ehtojen eri suorituspolut ja funktiokattavuus nimensä mukaisesti kutsutut funktiot. Esimerkiksi app.js:n suorittamatta jäivät raportin mukaan rivit 28, 36..41 ja 64..66. Rivinumerot ja prosentit muuttuvat koodin ja testien kehittyessä; ajantasaiset tiedot saa yllä olevalla komennolla.
 
 ## Testauksen rajaukset ja kehitys
 
-Nykyinen mattitesti tunnistaa jo päättyneen aseman mutta se ei vielä osoita että tekoäly löytää useamman siirron pakotetun matin tai osaa välttää vastustajan mattijatkon. Alpha–beta-karsinnan testi tarkistaa pienen tunnetun puun; laajempaa vertailua tavalliseen minimaxiin ei ole tehty. Tornien, lähettien, ratsujen ja sotilaiden siirtosääntöjen kattavaa erillistestausta sekä sotilaan korotuksen testejä voisi tältä pohjalta lisätä.
+Nykyinen mattitesti tunnistaa jo päättyneen aseman mutta se ei vielä osoita että tekoäly löytää useamman siirron pakotetun matin tai osaa välttää vastustajan mattijatkon. Alpha–beta-karsinnan testi tarkistaa pienen tunnetun puun; laajempaa vertailua tavalliseen minimaxiin ei ole tehty. 
+
+Sotilaan kaksoisaskelta ja kuninkaan liikkumista testataan erikseen. Historiatestissä tarkistetaan molempien pelaajien sotilaan korotus kuningattareksi.
+
+Ulkoasua ei varmisteta automaattisesti. Historiatestit tarkistavat näihin liittyviä tapahtumia korvatuilla elementeillä. 
 
 ## Empiirinen testaus ja kuvaajat
 
@@ -128,6 +146,12 @@ npm run benchmark -- --depths 1,2 --repeats 3
 
 Vertailut kannattaa ajaa samalla koneella ja node-versiolla muun kuormituksen ollessa vähäistä. Viisi toistoa antaa alustavan kuvan suorituskyvystä, yksittäinen mittaus ei kuitenkaan takaa samanlaista nopeutusta muissa asemissa tai ympäristöissä.
 
+### Kuvaajien päivittäminen
+
+Kuvaajat tuotetaan LaTeXilla ja PGFPlotsilla. Niiden lähteet ovat [optimoinnit.tex](mittaukset/optimoinnit.tex) ja [suora-hyokkaystarkistus.tex](mittaukset/suora-hyokkaystarkistus.tex).
+
+Kuvien tuottaminen tarvitsee pdflatex ja pdf2svg ohjelmat, latex-paketit pgfplots, standalone ja lmodern. Näitä tarvitaan kuvien uudelleen rakentamiseen käsin, ei pelin tai testien suorittamiseen.
+
 ### Ensimmäiset mittaustulokset 2.12.2026
 
 Mittausympäristö: Apple M3 Max, darwin 27.2.0, node.js v22.13.0. Vertailussa olivat optimointeja edeltävä commit 7178712 ja optimointien jälkeinen commit c105a18. Mitatussa koodissa ei ollut commitista poikkeavia muutoksia. Koko vertailuajo vei tällä koneella pyöreästi neljä minuuttia.
@@ -143,16 +167,18 @@ Alla ovat viiden mitatun haun mediaanit millisekunteina. Ajan vähennys lasketaa
 | Loppupeli | 2 | e8e1 | 251,2 | 180,1 | 28,3 % |
 | Loppupeli | 3 | e8e1 | 1605,7 | 1151,1 | 28,3 % |
 
-Optimointien yhteisvaikutus lyhensi hakuaikaa kaikissa tämän ajon tapauksissa, vaikutus vaihteli aseman mukaan. Syvyyden kasvattaminen kahdesta kolmeen kasvatti hakuaikaa selvästi, eli nämä muutokset eivät poista syvemmän haun kustannusta
+![Hakuaikojen mediaanit ennen ensimmäisiä optimointeja ja niiden jälkeen syvyyksillä 2 ja 3](mittaukset/optimoinnit.svg)
+
+Kuvaaja on tehty yllä linkitetyn JSON-aineiston mediaaneista. Optimointien yhteisvaikutus lyhensi hakuaikaa kaikissa tämän ajon tapauksissa. Vaikutus vaihteli aseman mukaan. Syvyyden kasvattaminen kahdesta kolmeen kasvatti hakuaikaa selvästi.
 
 ### Suora hyökkäystarkistus 3.12.2026
 
 Muutin isSquareAttacked tekemään tarkistuksen suoraan kohderuudun ympäriltä. Sotilaiden ja ratsujen lähtöruudut tarkistetaan suoraan ja kahdeksasta suunnasta tarkastetaan vain ensimmäinen vastaan tuleva nappula. getLegalMoves hakualgoritmi säilyiv ennallaan.
 
-Vertailuun tuli commit db59627 ja uutena versiona suora hyökkäystarkistus.
+Vertailuun tuli commit db59627 ja uutena versiona suora hyökkäystarkistus. JSON-aineistossa uusi versio oli merkitty paikallisesti muutetuksi työversioksi mikä tallennettiin myöhemmin commitiin 64479a9.
 
 ```sh
-npm run benchmark -- --compare db59627 --output dokumentit/mittaukset/suora-hyokkaystarkistus.json
+npm run benchmark -- --compare db59627 --output dokumentit/mittaukset/suora-hyokkaystarkistus-uusi.json
 ```
 
 | Asema | Syvyys | Ennen, ms | Jälkeen, ms | Ajan vähennys | Solmut molemmissa versioissa |
@@ -164,4 +190,8 @@ npm run benchmark -- --compare db59627 --output dokumentit/mittaukset/suora-hyok
 | Loppupeli | 2 | 179,8 | 84,9 | 52,8 % | 1267 |
 | Loppupeli | 3 | 1138,2 | 547,2 | 51,9 % | 7949 |
 
-Solmumäärät pysyi samoina, ts. nopeutus tuli asemien käsittelystä. Haku oli noin 2 .. 6 kertaa nopeampi. [Raakamittaukset](mittaukset/suora-hyokkaystarkistus.json) tiedostossa on yksityiskohdat mittauksessa nähdystä muutoksesta.
+![Hakuaikojen mediaanit ennen suoraa hyökkäystarkistusta ja sen jälkeen syvyyksillä 2 ja 3](mittaukset/suora-hyokkaystarkistus.svg)
+
+Solmumäärät pysyi samoina, ts. nopeutus tuli asemien käsittelystä. Haku oli noin 2 .. 6 kertaa nopeampi.
+
+Taulukoiden ja kuvaajien aineistot ovat alkuperäisistä 2.–3.12.2026 tehdyistä mittauksista. 9.12.2026 suoritin automaattiset testit ja kattavuusmittauksen, en muita mittauksia. Tulokset kuvaavat kyseisiä kolmea asemaa ja syvyyksiä 2 ja 3; niistä ei voi päätellä suoraan vaikean tason syvyyden 5 hakuaikoja tai pelivoimaa.
