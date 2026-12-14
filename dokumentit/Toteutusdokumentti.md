@@ -1,8 +1,5 @@
 # JuhaShakki – toteutusdokumentti
 
-Luonnos nykyisestä toteutuksesta
-Täydennetään kun on sen aika
-
 ## Ohjelman yleisrakenne
 
 JuhaShakki on JavaScriptillä toteutettu selaimessa toimiva shakkipeli. Käyttäjä pelaa valkoisilla ja tietokone mustilla. Työn ydin on tietokoneen siirron valitseva minimax-haku ja sen alpha–beta-karsinta. Peli ei tarvitse palvelinta eikä ulkoisia JavaScript-kirjastoja. Automaattiset testit suoritetaan Node.js:llä.
@@ -13,7 +10,7 @@ JuhaShakki on JavaScriptillä toteutettu selaimessa toimiva shakkipeli. Käyttä
 | [moves.js](../public/moves.js) | Siirtoehdokkaiden listaaminen, hyökkäysten tunnistaminen ja laillisten siirtojen listaus |
 | [ai.js](../public/ai.js) | Aseman pisteytys, siirtojen järjestäminen ja alpha–beta karsittu minimax-haku |
 | [ai-worker.js](../public/ai-worker.js) | Hakulogiikan lataaminen workeriin ja siirron palauttaminen käyttöliittymälle |
-| [ui.js](../public/ui.js) | Laudan piirtäminen, siirtojen korostukset ja vaikeusvalinnan lukeminen |
+| [ui.js](../public/ui.js) | Laudan piirtäminen, siirtojen korostukset, vaikeusvalinnan lukeminen, siirtohistorian näyttäminen ja vanhojen positoioden näyttäminen |
 | [app.js](../public/app.js) | Pelaajan ja tietokoneen vuorot, pelin päättymisen käsittely ja uuden pelin aloittaminen |
 
 Tiedostot suoritetaan HTML:ssä taulukossa nähdyssä järjestyksessä. Ne käyttävät yhteistä globaalia ympäristöä; toteutus ei käytä import/export-moduuleja. Testien [lataaja](../test/helpers/load-app.js) suorittaa samat tiedostot samassa järjestyksessä ja korvaa tarvitut käyttöliittymäelementit pienillä testiolioilla.
@@ -45,7 +42,7 @@ ja valkoisen matti arvon
 
 Tämä suosii nopeampaa voittoa ja tappion lykkäämistä. Patti saa arvon 0. Muissa asemissa syvyydellä 0 palautetaan heuristinen arvio
 
-Vaikeusasteiden syvyysparametrit ovat helppo 0, normaali 1 ja vaikea 2. Parametri kertoo montako puolisiirtoa tutkitaan mustan ehdotetun siirron jälkeen. Ehdotettu siirto mukaan lukien tarkastelusyvyydet ovat siis 1, 2 ja 3 puolisiirtoa.
+Vaikeusasteiden syvyysparametrit ovat helppo 0, normaali 2 ja vaikea 5. Parametri kertoo montako puolisiirtoa tutkitaan mustan ehdotetun siirron jälkeen. Ehdotettu siirto mukaan lukien tarkastelusyvyydet ovat siis 1, 3 ja 6 puolisiirtoa.
 
 ### Aseman arviointi
 
@@ -72,18 +69,28 @@ D = depth + 1
 
 Tasaisesti haarautuvan hakupuun mallissa tavallinen minimax tutkii O(b^D) solmue. Alpha–beta-haun pahimman tapauksen solmumäärä on sama, mutta ihanteellisella siirtojärjestyksellä se on noin O(b^(D/2)). Pelkkä syöntien järjestäminen ensin ei takaa ihanteellista järjestystä.
 
-Solmumäärä ei yksin kuvaa koko suoritusaikaa. Jokaisessa solmussa muodostetaan lailliset siirrot, myös syvyysrajalla. Lisäksi sisäsolmujen siirrot järjestetään. Jos tutkittuja solmuja on N, laillisten siirtojen muodostamisen enimmäiskustannus on g ja solmussa on enintään b siirtoa, haun ajan ylärajaa voidaan kuvata muodossa 
+Solmumäärä ei yksin kuvaa koko suoritusaikaa. Jokaisessa solmussa muodostetaan lailliset siirrot, myös syvyysrajalla matin ja patin tunnistamista varten. Sisäsolmuissa siirrot lisäksi järjestetään syönteihin ja muihin siirtoihin yhdellä läpikäynnillä. Tämä vie O(b) aikaa.
+
+Jos tutkittuja solmuja on N ja laillisten siirtojen muodostamisen enimmäiskustannus solmua kohti on g, haun aikavaativuuden
+ylärajaa voidaan kuvata muodossa
+
 ```
-O(N * (g + b log b))
+O(N * (g + b))
 ```
-kun lajittelun oletetaan vievän O(b log b) aikaa.
+
 Lauta on kiinteästi 64 ruutua, joten yksittäisen laudan kopiointi ja materiaalin arviointi vievät sen koon suhteen vakioajan.
 
 Hakupuuta ei tallenneta kokonaan. Rekursiopinossa säilyvät kuitenkin lautojen lisäksi kunkin aktiivisen tason lailliset ja järjestetyt siirtolistat. Jos siirtoja on enintään b tasoa kohti, haun lisämuistinkulutus on O(bD) ja pelkän rekursiopinon syvyys O(D). Jos haarautumiskerroin käsitellään vakiona, myös kokonaislisämuisti on O(D). Pelin siirtohistoria kasvaa erikseen suhteessa pelattujen siirtojen määrään.
 
 ## Suorituskykyvertailu
 
-...
+Suorituskykyä mitattiin avaus, keskipeli ja loppupelipositioissa syvyys parametreilla 2 ja 3. Kustakin tapauksesta tehtiin yksi lämmittelyhaku ja viisi mitattua hakua.
+
+Ensimmäisissä optimoinneissa kevennettiin arviointifunktion vertailua ja poistettiin toistuvia funktiokutsuja. Näiden optimointien yhteisvaikutus lyhensi hakuaikoja mitatuissa tapauksissa pyöreästi 9 .. 28%
+
+Suuri parannus tuli muuttamalla isSquareAttacked tarkistamaan hyökkäykset suoraan kohderuudun ympäriltä. Tämä lyhensi testattavien tapausten hakuaikoja edelliseen versioon verrattuna 51 .. 82%
+
+Mittausten kuvaajat löytyvät [testausdokumentista](Testausdokumentti.md#empiirinen-testaus-ja-kuvaajat).
 
 ## Puutteet ja parannusehdotukset
 
@@ -98,10 +105,16 @@ Määrittelyssä mainittua mahdollista PGN-avauskirjaa ja Huffman-pakkausta ei o
 
 ## Kielimallien käyttö
 
-...
+Työssä hyödynsin toteutuksen aikana Thinking Machinesin Inkling-2 kielimalleja tarkistustyökaluna:
+
+- Koodin katselmointi: toteutuksen läpikäynti virheiden ja reunatapausten varalta.
+- Dokumentaation tarkistus: varmistaminseen että dokumentaatio ja ohjelmakoodi vastaa toisiaan.
 
 ## Lähteet
 
-Pitää ottaa tähän määrittelydokumentista
-
-...
+- Alpha-beta pruning: https://en.wikipedia.org/wiki/Alpha%E2%80%93beta_pruning
+- Minimax: https://en.wikipedia.org/wiki/Minimax
+- Chess Programming Wiki: https://www.chessprogramming.org/
+- PGN Mentor: https://www.pgnmentor.com/
+- *An Alternative Efficient Chessboard Representation Based on 4-Bit Piece Coding*: https://doiserbia.nb.rs/img/doi/0354-0243/2012/0354-02431200011V.pdf
+- Thinking Machines Inkling family: https://thinkingmachines.ai/inkling/
